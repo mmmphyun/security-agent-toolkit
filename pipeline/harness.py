@@ -47,6 +47,10 @@ AI_CLICHE_WORDS = [
     "환영합니다",
     "지금까지",
     "손쉽게",
+    "배웠다",
+    "교훈을 얻었다",
+    "체감했다",
+    "느꼈다",
 ]
 
 # 기술 문서 필수 5대 영역 키워드 (과목 실습 & 프로젝트 회고 공통 대응)
@@ -317,6 +321,84 @@ def check_code_block_length(content: str) -> list[str]:
                 "import, DB 연결/해제, 단순 루프/출력 등 자명한 보일러플레이트는 생략(...)하고 당일 엔지니어링 의사결정이 담긴 핵심 로직(10~15줄 이내)만 정밀 발췌하십시오."
             )
     return warnings
+
+
+def check_code_budget(content: str, current_file: Path) -> tuple[list[str], list[str]]:
+    """포스트 전체 코드 블록 수 및 총 줄 수 예산 검증 (도메인별 차등 상한)"""
+    errors: list[str] = []
+    warnings: list[str] = []
+    code_blocks = re.findall(r"```([a-zA-Z0-9_-]*)[ \t]*\r?\n(.*?)```", content, re.DOTALL)
+
+    non_mermaid_blocks = [
+        block for lang, block in code_blocks if lang.strip().lower() != "mermaid"
+    ]
+    block_count = len(non_mermaid_blocks)
+    total_lines = sum(
+        len([line for line in block.splitlines() if line.strip()])
+        for block in non_mermaid_blocks
+    )
+
+    stem = current_file.stem.lower()
+    is_arch_or_infra = stem.startswith(("proj-", "c02-", "retro-"))
+
+    if is_arch_or_infra:
+        hard_blocks, hard_lines = 6, 90
+        soft_blocks, soft_lines = 4, 55
+        domain_label = "프로젝트·네트워크·회고형"
+    else:
+        hard_blocks, hard_lines = 7, 110
+        soft_blocks, soft_lines = 5, 75
+        domain_label = "구현형"
+
+    if block_count > hard_blocks or total_lines > hard_lines:
+        errors.append(
+            f"코드 예산 초과 ({domain_label}): 현재 코드 블록 {block_count}개, 총 {total_lines}줄입니다 "
+            f"(하드 상한: {hard_blocks}개 이하, {hard_lines}줄 이하). 핵심 분기만 남기고 나머지는 산문으로 요약하십시오."
+        )
+    elif block_count > soft_blocks or total_lines > soft_lines:
+        warnings.append(
+            f"코드 예산 권장 상한 초과 ({domain_label}): 현재 코드 블록 {block_count}개, 총 {total_lines}줄입니다 "
+            f"(권장 상한: {soft_blocks}개 이하, {soft_lines}줄 이하). 산문 요약 가능 여부를 점검하십시오."
+        )
+
+    return errors, warnings
+
+
+def check_internal_jargon(content: str) -> tuple[list[str], list[str]]:
+    """외부 독자에게 맥락이 닫힌 내부 번호(PR/Issue/ADR)·은어·단계 로그 표기 검출"""
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    body = re.sub(r"^\ufeff?---\s*\n.*?\n---\s*(?:\n|$)", "", content, count=1, flags=re.DOTALL)
+    pure_text = strip_code_blocks(body)
+    # 마크다운 링크 URL 내부의 이슈/PR 번호 경로 오탐 방지
+    pure_text = re.sub(r"\]\([^)]+\)", "]()", pure_text)
+
+    pr_issue_matches = re.findall(r"(?<![A-Za-z0-9_])(?:PR|Issue)\s*#\d+(?!\d)", pure_text)
+    for token in dict.fromkeys(pr_issue_matches):
+        errors.append(
+            f"내부 번호 노출 감지: '{token}'. 외부 독자가 알 수 없는 내부 PR/Issue 번호 대신 변경 맥락이나 기능명으로 풀어쓰십시오."
+        )
+
+    adr_matches = re.findall(r"(?<![A-Za-z0-9_])ADR[- ]?\d{3,4}(?!\d)", pure_text)
+    for token in dict.fromkeys(adr_matches):
+        errors.append(
+            f"내부 문서 번호 노출 감지: '{token}'. 내부 ADR 번호 대신 설계 기준의 기술 목적을 직접 기술하십시오."
+        )
+
+    buddy_matches = re.findall(r"짝꿍\s*리뷰어", pure_text)
+    if buddy_matches:
+        errors.append(
+            "팀 내부 은어 감지: '짝꿍 리뷰어'. '직무별 1:1 상호 리뷰어' 또는 '1차 동료 리뷰어'로 순화하십시오."
+        )
+
+    step_matches = re.findall(r"\[[0-9]+/[0-9]+\]", pure_text)
+    for token in dict.fromkeys(step_matches):
+        warnings.append(
+            f"내부 스크립트 단계 표기 감지: '{token}'. 로그 인덱스 번호 대신 단계의 역할명으로 설명할지 검토하십시오."
+        )
+
+    return errors, warnings
 
 
 def check_local_links(content: str) -> list[str]:
@@ -670,6 +752,14 @@ def validate_markdown_file(file_path: Path) -> tuple[bool, list[str], list[str]]
 
     code_len_warnings = check_code_block_length(content)
     soft_warnings.extend(code_len_warnings)
+
+    budget_errors, budget_warnings = check_code_budget(content, file_path)
+    hard_errors.extend(budget_errors)
+    soft_warnings.extend(budget_warnings)
+
+    jargon_errors, jargon_warnings = check_internal_jargon(content)
+    hard_errors.extend(jargon_errors)
+    soft_warnings.extend(jargon_warnings)
 
     is_valid = len(hard_errors) == 0
     return is_valid, hard_errors, soft_warnings
