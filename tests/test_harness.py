@@ -5,8 +5,10 @@ from unittest.mock import MagicMock, patch
 
 from pipeline.harness import (
     check_ai_cliches,
+    check_code_budget,
     check_emojis,
     check_git_branch_status,
+    check_internal_jargon,
     check_mermaid,
     check_mermaid_complexity,
     check_parentheses_english,
@@ -109,6 +111,69 @@ class TestPipelineHarness(unittest.TestCase):
         ok, msg = check_git_branch_status()
         self.assertFalse(ok)
         self.assertIn("Detached HEAD", msg)
+
+    def test_check_code_budget(self):
+        def make_blocks(count: int, lines_per_block: int) -> str:
+            body = "\n".join(f"x_{i} = {i}" for i in range(lines_per_block))
+            return "\n\n".join(f"```python\n{body}\n```" for _ in range(count))
+
+        proj_path = Path("docs/posts/proj-aleph-project-07-test.md")
+        course_path = Path("docs/posts/c01-agent-core-day01.md")
+
+        # 1. 프로젝트 포스트 권장 범위(3개/36줄) + mermaid 제외 검증
+        mermaid = "```mermaid\nflowchart LR\n  A --> B\n  B --> C\n  C --> D\n  D --> E\n```"
+        ok_doc = mermaid + "\n\n" + make_blocks(3, 12)
+        errs, warns = check_code_budget(ok_doc, proj_path)
+        self.assertEqual(errs, [])
+        self.assertEqual(warns, [])
+
+        # 2. 프로젝트 포스트 소프트 경고(5개/60줄)
+        warn_doc = make_blocks(5, 12)
+        errs, warns = check_code_budget(warn_doc, proj_path)
+        self.assertEqual(errs, [])
+        self.assertEqual(len(warns), 1)
+
+        # 3. 프로젝트 포스트 하드 에러(7개 또는 95줄)
+        err_blocks_doc = make_blocks(7, 5)
+        errs, _ = check_code_budget(err_blocks_doc, proj_path)
+        self.assertEqual(len(errs), 1)
+        err_lines_doc = make_blocks(4, 24)
+        errs, _ = check_code_budget(err_lines_doc, proj_path)
+        self.assertEqual(len(errs), 1)
+
+        # 4. 구현형 과목 포스트(5개/70줄 통과, 8개 하드 에러)
+        errs, warns = check_code_budget(make_blocks(5, 14), course_path)
+        self.assertEqual(errs, [])
+        self.assertEqual(warns, [])
+        errs, _ = check_code_budget(make_blocks(8, 5), course_path)
+        self.assertEqual(len(errs), 1)
+
+    def test_check_internal_jargon(self):
+        bad_doc = (
+            "---\ntitle: \"PR #99 테스트\"\n---\n\n"
+            "PR #45에서 사고가 났고 Issue #128로 등록했다. "
+            "ADR 0009와 ADR-0006 기준에 따라 짝꿍 리뷰어가 확인한다. "
+            "[0/5] 단계가 먼저 돈다."
+        )
+        errs, warns = check_internal_jargon(bad_doc)
+        self.assertEqual(len(errs), 5)
+        self.assertEqual(len(warns), 1)
+
+        safe_doc = (
+            "인라인 코드 `PR #45`와 [참고 링크](https://github.com/org/repo/pull/45)는 허용한다.\n\n"
+            "```text\n# ADR 0009 Issue #128 [0/5]\n```"
+        )
+        errs, warns = check_internal_jargon(safe_doc)
+        self.assertEqual(errs, [])
+        self.assertEqual(warns, [])
+
+    def test_ai_cliches_student_passive(self):
+        for phrase in ("배웠다", "체감했다", "느꼈다", "교훈을 얻었다"):
+            errs, _ = check_ai_cliches(f"실습을 통해 원리를 {phrase}.")
+            self.assertEqual(len(errs), 1)
+
+        errs, _ = check_ai_cliches("파서가 정상적으로 토큰을 인식했다.")
+        self.assertEqual(errs, [])
 
 
 if __name__ == "__main__":

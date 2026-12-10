@@ -12,9 +12,10 @@
   - 시각적 강조가 필요한 경우 마크다운 표준 문법(볼드, 이탤릭, 인용 블록, 넘버링/불릿 리스트, 코드 블록)만 사용합니다.
 - **AI 텍스트 휴머나이징 (`im-not-ai` 기준 준수):**
   - 장황한 도입부, 뻔한 요약문, 기계적 대구("~뿐만 아니라 ~도", "~를 통해 ~할 수 있습니다")를 배제합니다.
-- **화자 페르소나 및 서술 태도 (담백한 엔지니어링 팩트 기록):**
-  - 블로그 포스트의 화자는 **주어진 환경 제약 속에서 직접 코드를 구현하고 런타임 결함을 파고들어 해결하는 실전형 트러블슈터/주니어 엔지니어 본인의 엔지니어링 기록**입니다.
+- **화자 페르소나 및 면접 방어선 (화이트보드 2분 규칙):**
+  - 블로그 포스트의 화자는 **컴퓨터공학을 전공한 4학년(휴학) DevSecOps·백엔드·보안 자동화 취준생으로서, 주어진 환경 제약 속에서 직접 코드를 구현하고 런타임 결함을 해결한 실행자**입니다.
   - '모든 것을 통달한 시니어 아키텍트'의 허세와, '강의를 수동적으로 듣는 학생/취준생'의 자격지심을 동시에 배제하고 **'직접 손으로 코드를 짜서 문제를 해결한 실행자'** 관점을 유지합니다.
+  - **면접 방어선 (Depth Boundary):** 글에 쓴 모든 기술 설명은 면접장 화이트보드에서 추가 자료 없이 2분 안에 설명할 수 있는 깊이(학부 CS 4대 과목 원리 + 내가 구현한 코드의 실패 조건·트레이드오프)를 유지해야 합니다. 상세 기준과 반례집은 `pipeline/rules/editorial_rubric.md`를 따릅니다.
   - **과장된 버즈워드 및 자화자찬 전면 배제:**
     - 대규모 분산 환경이나 엔터프라이즈급 설계를 인위적으로 코스프레하지 않습니다.
     - 주관적 찬사나 단정적 수식어("완벽한", "혁신적인", "무결점", "궁극의")를 배제하고, 객관적 기술 사실(동작 원리, 발생 결함, 적용한 파라미터/옵션, 검증 데이터)만 서술합니다.
@@ -128,10 +129,11 @@ AI가 블로그 포스트를 생성할 때는 과목 실습과 자율 프로젝�
      - 코드 블록에 삽입하는 모든 코드는 인제스트된 실제 소스코드 파일에서 확인된 원본이어야 합니다.
      - 실제 존재하지 않는 가상 파일 경로 및 가상 함수/의사 코드를 지어내는 행위를 엄격히 금지합니다.
      - **풀 스크립트 덤프 전면 금지:** import, DB 연결/해제, 단순 루프/출력 등 자명한 보일러플레이트는 과감히 생략(...)하고, 당일 엔지니어링 의사결정이 담긴 **핵심 로직/쿼리/트랜잭션 블록만 10~15줄 이내로 정밀 발췌(AST 슬라이싱)**합니다.
-     - **소제목당 코드 블록 상한:** 소제목(### 4.X)당 코드 블록은 최대 1~2개 이내로 엄격히 통제하여 글이 코드 복사본으로 전락하는 것을 방지합니다.
+     - **소제목당 및 포스트 전체 코드 예산 엄수:** 소제목(### 4.X)당 코드 블록은 최대 1~2개 이내로 제한하며, 포스트 전체 코드 예산을 준수합니다(`proj-`·`c02-`·`retro-`형은 3~4개/55줄 이하 권장, 6개/90줄 초과 시 하드 에러; `c01-`·`c03-`·`c04-`·`c05-` 구현형은 4~5개/75줄 이하 권장, 7개/110줄 초과 시 하드 에러).
+     - **외부 맥락 자급성 (내부 용어 순화 의무):** 외부 독자가 알 수 없는 내부 `PR #N`, `Issue #N`, `ADR NNNN`, 팀 은어(`짝꿍 리뷰어`), 설명 없는 직무 코드(`cloud-b` 등), 로그 단계 인덱스(`[0/5]`)를 그대로 노출하지 않고 기능과 인과 중심으로 풀어씁니다.
      - 코드가 없는 인프라·설계·협업 중심의 회고글은 억지 코드를 넣지 않고 Mermaid 다이어그램이나 구조화 표, 텍스트 아키텍처 분석으로만 완결합니다.
 5. **검증 및 회고 (Verification & Takeaways):**
-   - 실제 산출물 데이터에 기반한 객관적 3인칭 동작 검증 결과 (`### 5.1. ...`).
+   - **시점·수치 분리 원칙 (`### 5.1. ...`):** 프로젝트 당시 보고서 기록과 글 작성 시점의 재실행 수치를 명확히 분리해 서술하며, 환경 의존 단발 실행 시간(예: `3.30초`)이나 미측정 절감 효과를 실측처럼 기재하지 않습니다.
    - **현실적 회고 및 교훈 (`### 5.2. 현실적 회고 및 교훈`):**
      - 소제목 명칭 규격은 기존 포스트와의 통일성을 위해 그대로 유지합니다.
      - 내부 서술에서 학습자의 주관적 감상 어휘(`배웠다`, `체감했다`, `교훈을 얻었다`, `느꼈다`, `인식했다`) 사용을 엄격히 금지합니다.
@@ -148,124 +150,108 @@ AI가 블로그 포스트를 생성할 때는 과목 실습과 자율 프로젝�
 - 로컬 파일 링크 차단 검증 (`file:///`, 드라이브 절대경로, 비웹 로컬 상대 파일 링크 하드 가드)
 - 필수 섹션 헤더(#, ##) 포함 여부 검증
 - 아키텍처 시각화 요소(Mermaid 다이어그램 또는 구조화 데이터 표) 검증
-- 금지된 AI 상투어 검출
+- 금지된 AI 상투어 및 수동적 학생 감상 어휘(`배웠다`, `체감했다`, `교훈을 얻었다`, `느꼈다`) 검출
+- 포스트 전체 코드 예산(블록 수·총 줄 수 도메인별 차등 상한) 검증
+- 외부 맥락 없는 내부 번호(`PR #N`, `Issue #N`, `ADR NNNN`)·팀 은어·단계 로그 표기 검출
 
 ---
 
-## 6. 안티그래비티 올인원 에이전트 워크플로우 (평일 17:00)
+## 6. 안티그래비티 올인원 자율 파이프라인 v2 (Author + Isolated Critic + Ready PR)
 
-안티그래비티는 매주 평일 17시 정기 스케줄에 따라 자율적으로 일일 학습 기록 작성 및 검증 파이프라인을 구동합니다.
-트리거 시 사용자에게 진행 여부를 묻지 않고 1단계부터 4단계까지 단일 턴에서 전자율로 완주한 뒤, 5단계 컨펌 게이트웨이에서만 대기합니다.
-메인 대화 세션의 컨텍스트 과부하(Context Bloat)를 원천 차단하기 위해, 2~4단계 작업은 독립된 메모리 공간을 가진 단발성 서브에이전트(`invoke_subagent`)를 호출하여 격리 수행합니다.
+안티그래비티는 정기 스케줄 또는 사용자 요청 시 **결정론적 코드 예산(Tier 1) + 격리된 적대적 검수기(Tier 2) + Few-Shot 반례 기준선(Tier 3)**을 거쳐 `Ready PR` 생성까지 자율 수행합니다.
+컨텍스트 오염과 자기합리화 편향을 차단하기 위해 **초안 작성(Author)**과 **적대적 검수(Critic)**는 반드시 서로 다른 독립 서브에이전트(`invoke_subagent`)로 격리 실행합니다.
 
-### 1단계. 결정론적 타겟 식별 및 서브에이전트 호출 (Mandatory First Step)
-1. 미작성 대기 타겟 목록 조회:
+### 1단계. 워킹 트리 점검, 타겟 확정 및 브랜치 분기 (Main Agent)
+1. `git status --porcelain`으로 워킹 트리 청결성을 확인합니다. 미정리 파일이 1건이라도 있으면 작업을 즉시 중단하고 목록만 보고합니다.
+2. `git fetch origin`을 실행하고 현재 브랜치가 `main`이면 `git pull --ff-only origin main`으로 최신화합니다.
+3. 미작성 대기 타겟 목록을 조회합니다:
    `uv run python pipeline/harness.py --scan-pending`
-2. 대기 목록이 0건이면 "모든 실습 및 프로젝트가 이미 블로그 포스트로 작성되었습니다."를 출력하고 즉시 작업을 종료(Stop)합니다.
-3. 1건 이상일 경우, 가장 상단의 첫 번째 미작성 대상을 이번 세션의 확정 타겟으로 선정합니다.
-4. **동일 과목/프로젝트 토픽 색인 사전 인제스트 (Domain-Scoped Context Pre-injection):**
-   메인 에이전트는 서브에이전트 호출 전 타겟의 접두사(예: `c01`, `c02`, `proj-rpg-sync` 등)를 지정하여 해당 도메인의 기존 포스트 색인만 직접 조회합니다:
+   대기 목록이 0건이면 "모든 실습 및 프로젝트가 이미 블로그 포스트로 작성되었습니다."를 출력하고 종료합니다.
+4. `[1]`번 타겟을 확정하고 `origin/main`에서 신규 작업 브랜치를 분기한 뒤 브랜치 가드를 통과합니다:
+   `git switch -c docs/<target_slug> origin/main`
+   `uv run python pipeline/harness.py --check-branch`
+5. 동일 도메인 토픽 색인만 사전 조회해 서브에이전트 주입용으로 확보합니다:
    `uv run python pipeline/harness.py --scan-topics <slug_prefix>`
-   (타 과목이나 무관한 프로젝트의 토픽을 프롬프트에 주입하지 않음으로써 토큰 낭비와 컨텍스트 오염을 원천 차단)
-5. **서브에이전트 표준 프롬프트 주입 및 호출:**
-   메인 에이전트는 타겟 유형(`target_type`)에 맞추어 다음 표준 템플릿으로 서브에이전트(`invoke_subagent`)를 실행합니다:
-   ```text
-   [타겟]: {target_slug} ({target_type}: {path})
-   [파일 I/O 엄격 경계 (Strict Scope Boundary)]:
-   - 허용 읽기/쓰기 경로:
-     * COURSE 타겟: {path} 디렉토리 및 직속 하위 소스/로그 파일, 신규 대상(docs/posts/{target_slug}.md)
-     * PROJECT 타겟: projects/{project_name}/, .cache/repos/{project_name}/, 신규 대상(docs/posts/{target_slug}.md)
-   - 절대 금지 (Governance Hard Violation):
-     * docs/posts/ 내의 기존 마크다운 포스트 파일에 대한 view_file, grep_search, list_dir 일체 금지.
-     * 기존 포스트 토픽 및 백링크 슬러그는 아래 사전 주입된 색인 텍스트만 100% 참조하십시오. (위반 시 컨텍스트 오염으로 간주되어 작업이 무효화됩니다.)
-   [동일 도메인 기존 포스트 색인 SSOT (Pre-injected Scan Topics)]:
-   {scan_topics_filtered_output}
 
-   [타겟 런타임 체급 고정 락 (Runtime Boundary Lock)]:
-   - COURSE 타겟인 경우:
-     * 물리적 환경: 로컬 단일 머신, 단일 프로세스 기반의 교육용 프로토타입/실습 환경.
-     * 서술 한계선: 대규모 엔터프라이즈 패턴('도메인 주도 설계', '리포지토리 패턴', '엔터프라이즈 모놀리스 분해')으로 체급을 부풀리는 행위 엄격 금지. 단순 10줄 이내의 함수 분리나 공백 검사를 디자인 패턴이나 아키텍처 혁신으로 포장하지 마십시오.
-     * 집중 대상: 브라우저-웹서버-DB 간 실제 입출력 데이터, HTTP 수명주기(RFC 규격), 프로세스 동기 블로킹 등 로우레벨 시스템 동작 메커니즘에만 100% 집중.
-   - PROJECT 타겟인 경우:
-     * 물리적 환경: 다중 컨테이너/분산 노드 환경.
-     * 서술 한계선: 실제 구현된 인프라 토폴로지와 프로덕션 제약, 트레이드오프(지연시간, 정합성, 장애 격리)에 집중.
+### 2단계. Author 서브에이전트: 컨텍스트 인제스트 및 5단 ADR 초고 작성
+메인 에이전트는 아래 표준 프롬프트 규격으로 **Author 서브에이전트**(`TypeName="self"`)를 호출합니다.
 
-   [필수 선행 로드 (타겟별 조건부 분기)]: 첫 턴에서 view_file로 지정된 스킬 파일만 로드하십시오.
-   - COURSE 타겟인 경우 (대상 파일이 고정되어 있으므로 탐색 스킬 로드 금지):
-     1) humanize-korean (C:/Users/User/.gemini/config/skills/humanize-korean/SKILL.md)
-   - PROJECT 타겟인 경우 (단, 탐색 도구의 SearchDirectory/SearchPath는 반드시 .cache/repos/{project_name}/ 또는 projects/{project_name}/ 로 고정):
-     1) exploring-codebases (C:/Users/User/.gemini/config/skills/exploring-codebases/SKILL.md)
-     2) searching-codebases (C:/Users/User/.gemini/config/skills/searching-codebases/SKILL.md)
-     3) humanize-korean (C:/Users/User/.gemini/config/skills/humanize-korean/SKILL.md)
+```text
+[역할]: Author Subagent (5단 ADR 초고 작성 전담)
+[타겟]: {target_slug} ({target_type}: {path})
+[파일 I/O 엄격 경계 (Strict Scope Boundary)]:
+- 허용 읽기/쓰기 경로:
+  * COURSE 타겟: {path} 디렉토리 및 직속 하위 소스/로그 파일, pipeline/rules/editorial_rubric.md, 신규 대상(docs/posts/{target_slug}.md)
+  * PROJECT 타겟: projects/{project_name}/, .cache/repos/{project_name}/, pipeline/rules/editorial_rubric.md, 신규 대상(docs/posts/{target_slug}.md)
+- 절대 금지 (Governance Hard Violation):
+  * docs/posts/ 내의 기존 마크다운 포스트 파일에 대한 read_file, grep, list 일체 금지 (사전 주입된 색인 텍스트만 참조).
+  * git commit, git push, gh pr create, gh pr merge 절대 실행 금지.
 
-   [수행 과업]:
-   1. 컨텍스트 인제스트 및 소스코드/실습 산출물 교차검증 (AGENTS.md 제6조 2단계)
-   2. 5단 ADR 구조 마크다운 초고 작성 및 괄호 영단어 병기 전면 배제 (3단계)
-       - Frontmatter 표준 YAML 스키마 엄수: 필수 키(`title`, `slug`, `description`, `pubDate`, `category`, `tags`, `status`) 선언 필수. 특히 `slug: "{target_slug}"`는 대상 파일명과 100% 일치해야 하며(누락 시 하네스 하드 에러 반려), `status: "published"` 문자열로 지정
-       - 주 산출물(Hero Artifact) 위계 준수: 커리큘럼 목표와 과목 도메인에 따라 소프트웨어(코드 diff 80%) vs 네트워크/분석(패킷/헤더/토폴로지/보고서 80%, 보조 파이썬 코드의 diff 주객전도 엄금 및 가상 코드 금지) vs 프로젝트(분산 토폴로지/실무 트레이드오프)로 무게중심 배정
-       - 2섹션 시각화 수단 통제 (단 1개 강제 및 시각화 결정 매트릭스 엄수): 기계적 2종 세트(Mermaid+Markdown 표) 병치 전면 금지(반드시 택일 1개만 생성). DB 모델링은 `erDiagram` 또는 스키마표, API 통신은 `sequenceDiagram`, 승인/상태머신은 `stateDiagram-v2`, 진단/명령어/로그는 `Markdown Table`, 순수 데이터 ETL만 `flowchart LR` 허용. 뻔한 박스 나열형 `flowchart TD` 작성 엄격 금지
-       - 3섹션 헤더 및 서술 원칙: 표준 앵커 단독('## 3. 기존 체계의 한계와 도전 과제') 또는 맥락 부제 복합형('## 3. 기존 체계의 한계와 도전 과제: [구체적 기술 병목]') 적용. 내부 마이크로 소제목(###) 남발을 금지하고 2~3문단 안팎의 단단한 산문으로 문제 상황 압축 서술
-       - 4섹션 서브섹션 넘버링: 목차 탐색성을 위해 각 소제목에 '### 4.1. ...', '### 4.2. ...' 형태의 넘버링 공식 적용
-       - 소제목(###) 근거 기반 가드레일 준수: 당일 인제스트된 3대 실체적 원천(소스코드 함수/클래스, 주석 Q&A 블록, 커리큘럼 실습 명세의 핵심 실행·분석 대상)과 1:1 매핑, 소제목당 최소 2문단 이상 밀도 서술, 최대 4~5개 상한 유지 (1문단 이하 마이크로 소제목 및 가상 이론/교과서식 정의 나열 엄금)
-       - 과목 및 프로젝트 공식 카테고리 매핑 엄수: c01은 'AI·보안 자동화', c02는 '네트워크·Zero Trust', c03은 '접근통제 자동화', c04는 '이상탐지 자동화'(mini-watch day01-05 포함), c05는 '자동 대응 SOAR'(mini-watch day06 이후 포함), proj-rpg-sync는 '프로젝트/실시간 RPG 동기화 엔진', proj-devlog는 '프로젝트/DevLog 자율 에이전트', proj-ru-beacon은 '프로젝트/마인크래프트 분산 연동 플랫폼', proj-aleph-project는 '프로젝트/CloudShield 서버리스 보안 오케스트레이션'
-       - 문단 호흡 및 텍스트 벽 차단: 단일 문단은 최대 2~3문장 단위로 줄바꿈(\n\n) 분절 (내용 축약·삭제 절대 금지), 섹션별 핵심 설계 원칙은 1~2문장의 인용구(>) 블록 적극 활용
-       - 코드/주석에 근거 없는 가상 로드맵(Redis, Celery, SOAR 등) 및 허구 결함 창작 엄금
-       - 실제 소스코드 정밀 슬라이싱 (풀 스크립트 덤프 엄금): import, DB 연결, 단순 루프 등 보일러플레이트는 생략(...)하고 핵심 로직/쿼리 10~15줄 이내 발췌. 소제목당 코드 블록 1~2개 상한 준수
-       - 가상 소스코드 및 존재하지 않는 파일 경로 창작 엄격 금지 (실제 확인된 원본 소스코드만 인용하거나, 코드가 없으면 다이어그램/텍스트로만 완결)
-       - 실제 소스코드 주석 및 실습 기록에 기반한 솔직한 회고와 주어 생략 능동 평어체 유지 (작성자를 '개발자', '작성자' 등 3인칭으로 지칭 절대 금지)
-       - 실전형 트러블슈터/주니어 엔지니어 페르소나 및 3단계 동사 매트릭스 엄수: 거대 시스템(분석/검증/연동) vs 코드/함수 단위(직접 구현/패턴 적용/예외 해결) vs 결론(유효성 실증/결론 도출/통신 완결)
-       - 수동적 학생 감상형 어휘(배웠다, 교훈을 얻었다, 인식했다, 체감했다, 느꼈다, 살펴보았다) 절대 금지 및 코드가 증명한 기술적 사실과 패턴의 타당성으로 서술 종결
-       - 과제 체급 객관화 자가 검증: 단순 10줄 이내의 함수 분리/공백 검사를 '엔터프라이즈 패턴'이나 '아키텍처 혁신'으로 포장한 문장이 있는가? -> 발견 즉시 객관적 엔지니어링 행동('함수 분리', '문자열 정제', '파일 모듈화')으로 톤다운할 것
-    3. humanize-korean 파이프라인 완주 (의무 — 초고 완성 즉시, 예외 없음): SKILL.md Phase 0 → 결과 전달 절차를 따른다. verify_gates exit 0/1 확인 후 docs/posts/{target_slug}.md를 final.md로 덮어쓴다. _workspace/ 삭제.
-    4. pipeline/harness.py 및 npm --prefix blog run build 자가 교정 완주 (4단계)
-    5. 검증 100% 통과 후, 토큰 절감을 위해 본문 전문은 생략하고 생성된 파일 경로(마크다운 링크), 핵심 요약, 검증 결과, verify_gates exit 코드를 반환하고 종료.
-   ```
+[동일 도메인 기존 포스트 색인 SSOT (Pre-injected Scan Topics)]:
+{scan_topics_filtered_output}
 
-### 2단계. 멀티모달 컨텍스트 인제스트 (Zero Manual Effort - Subagent)
-1. **과목 실습 타겟(COURSE):**
-   - 커리큘럼 허브에서 당일 실습 목표, 강의 제목, 1~6교시 세부 설명, 예제 코드를 자동 인제스트합니다:
-     `uv run python pipeline/harness.py --fetch-curriculum <course_id> <day_id>`
-   - 대상 디렉토리(`<course_id>/<day_id>/`)의 실습 소스코드(`*practice.py`, `*llm.py`, `0X_*.py`, 일반 `.py`), 주석, 분석 보고서(`*.md`), `logs/` 데이터를 함께 수집합니다.
-2. **자율 프로젝트 타겟(PROJECT):**
-   - **`exploring-codebases` & `searching-codebases` 스킬 프로토콜 적용 (격리 범위 엄수):**
-   - 프로젝트 메모와 연결된 원격 레포지토리를 자동 인제스트하고 구조를 분석합니다:
-     `uv run python pipeline/harness.py --fetch-project <project_name> <note_file>`
-   - `exploring-codebases` 프로토콜에 따라 프로젝트 설정(`docker-compose.yml`, `requirements.txt`), 엔트리포인트(`main.py`), 디렉토리 뼈대 맵 및 핵심 데이터 라이프사이클을 도출합니다. (단, 분석 대상 경로는 `.cache/repos/<project_name>/`로 한정)
-   - `searching-codebases` 프로토콜에 따라 데코레이터(`@router.get`), 핵심 클래스, 호출 체인을 정밀 슬라이싱하여 실제 소스코드와 메모 내용을 교차검증합니다.
-3. **기존 포스트 토픽 색인 참조 및 중복 서술 방지 (Cross-Reference):**
-   - 프롬프트에 사전 주입된 `[기존 포스트 색인 SSOT]` 텍스트를 참조합니다.
-   - **`docs/posts/*.md` 기존 포스트 원본 파일 직접 열람은 전면 금지**되며, 사전 주입된 색인 요약만으로 중복 회피 및 백링크 인용([링크](/security-agent-toolkit/blog/<slug>/))을 수행합니다.
-   - 당일 포스트의 4번(엔지니어링 의사결정) 섹션은 **당일 커리큘럼/프로젝트 고유의 새로운 아키텍처적 과제(Delta)에 80% 이상의 분량을 집중**합니다.
+[필수 선행 로드]:
+- 공통 필수: pipeline/rules/editorial_rubric.md
+- COURSE 타겟: C:/Users/sfgr1/.gemini/config/skills/humanize-korean/SKILL.md
+- PROJECT 타겟 (탐색 범위는 .cache/repos/{project_name}/ 및 projects/{project_name}/로 고정):
+  1) C:/Users/sfgr1/.gemini/config/skills/exploring-codebases/SKILL.md
+  2) C:/Users/sfgr1/.gemini/config/skills/searching-codebases/SKILL.md
+  3) C:/Users/sfgr1/.gemini/config/skills/humanize-korean/SKILL.md
 
-### 3단계. 5단 ADR 초안 생성 및 휴머나이징 (im-not-ai 기준 - Subagent)
-1. **유형별 전개 방식 및 Delta 중심 구성:**
-   - **주 산출물(Hero Artifact) 위계 준수:**
-     - 소프트웨어 도메인: 1차 코드 vs 런타임 결함 vs 리팩터링 diff 중심.
-     - 네트워크/인프라 도메인: 패킷 캡처, 프로토콜 규격, 토폴로지/시퀀스 분석 중심 (보조 파이썬 코드의 diff 주객전도 엄금, 가상 코드 금지).
-     - 프로젝트 도메인: 분산 시스템 토폴로지, 프로덕션 제약, 실무 트레이드오프 및 타협 중심.
-   - **3섹션 헤더 및 압축:** 표준 앵커 단독 또는 `## 3. 기존 체계의 한계와 도전 과제: [구체적 기술 병목]` 복합형 적용. 내부 마이크로 소제목 없이 2~3문단 산문으로 문제 압축 서술.
-   - **중복 방지 인용 규칙 준수:** 이전 포스트에서 다룬 내용은 백링크로 갈음하고 당일의 확장점(Delta)에 집중.
-   - **소제목 근거 가드레일:** 소제목(`###`)은 당일 3대 실체적 원천(소스코드 함수/클래스, 주석 Q&A 블록, 커리큘럼 실습 명세의 핵심 실행·분석 대상)과 1:1 매핑, 소제목당 최소 2문단 이상 밀도 유지, 최대 4~5개 상한 통제.
-2. **초고 작성 중 어투 가이드 (작성 단계 적용):**
-   - 유니코드 이모지 및 특수 아이콘 완전 금지
-   - **불필요한 괄호 영단어 병기 완전 배제** (단, API, LLM, JSON, SSOT 등 공인 대문자 약어는 허용)
-   - 기계적 대구("~뿐만 아니라 ~도", "~를 통해") 및 AI 상투어 배제
-   - 담백하고 정갈한 테크니컬 라이팅 평어체(`~했다`, `~를 분석했다`, `~를 보완했다`) 유지 (시니어 아키텍트 행세 및 자화자찬적 과장 수식어 전면 배제)
-3. **`humanize-korean` 파이프라인 실행 (의무 — 예외·스킵·단축 전면 금지):**
-   5단 ADR 초고 완성 즉시 `humanize-korean` SKILL.md의 Phase 0 → 결과 전달 절차를 따른다. route_hint 결과와 무관하게 shim 실행 및 verify_gates 통과는 필수다.
-   - **파이프라인 완주 후** verify_gates exit 0/1 확인. exit 2(변경률 ≥ 50%)는 롤백 후 재윤문 1회. 재차 exit 2면 hold_and_report.
-   - 파이프라인 완주 후 `docs/posts/{target_slug}.md`를 `final.md`로 덮어쓴다.
-   - `_workspace/` 디렉터리를 삭제한다: `Remove-Item -Recurse -Force _workspace`
-   - "이미 자연스럽다", "route_hint=light이므로 생략" 같은 자의적 판단으로 파이프라인을 건너뛰는 행위 전면 금지.
+[수행 과업]:
+1. `uv run python pipeline/harness.py --fetch-curriculum <course_id> <day_id>` 또는 `--fetch-project <project_name> <note_file>` 실행 후 원본 소스·설정·보고서를 직접 교차 검증한다.
+2. `editorial_rubric.md`의 화이트보드 2분 규칙(Green/Red Zone), 코드 예산, 외부 맥락 자급성, 시점 분리 원칙과 AGENTS.md 제4조(Frontmatter·카테고리 SSOT·단일 시각화·Mermaid 안전 규칙·문단 호흡·괄호 영단어 병기 배제)를 준수해 `docs/posts/{target_slug}.md` 초고를 작성한다.
+3. `uv run python pipeline/harness.py docs/posts/{target_slug}.md` 1차 통과(하드 에러 0건) 후 생성 파일 경로와 핵심 요약만 반환한다.
+```
 
+### 3단계. Isolated Critic 서브에이전트: 6대 이진 루브릭 적대적 검수 및 1회 보완
+1. 메인 에이전트는 Author와 컨텍스트가 완전히 분리된 **Critic 서브에이전트**(`TypeName="self"`)를 새로 호출합니다.
+   - Critic 입력: `pipeline/rules/editorial_rubric.md`, 초고 파일(`docs/posts/{target_slug}.md`), 실제 소스/메모 경로(`{path}` 또는 `.cache/repos/{project_name}/`).
+   - Critic은 **CS 4학년 취준생 작성자 페르소나 + 외부 일반 개발자 + DevSecOps 기술 면접관** 관점으로 원본과 초고를 직접 대조한 뒤, `editorial_rubric.md` 제5절 규격에 따라 `VERDICT (PASS|FAIL)`, 6대 루브릭 판정표(`R1`~`R6`), `BLOCKERS` (최대 5건), `INTERVIEW_QUESTIONS` (면접 예상 꼬리질문 3선)만 반환합니다.
+2. **최대 1회 Blocker 국소 수정 루프 (Oscillation Prevention):**
+   - `VERDICT: FAIL`이면 메인 에이전트는 Critic의 `BLOCKERS`만 Author 서브에이전트(`send_message`로 기존 Author 재개)에게 전달해 국소 수정 후 `harness.py`를 다시 통과시킵니다.
+   - 이어 Critic 서브에이전트를 재호출(`send_message`)해 Blocker 해소 여부를 최종 판정합니다.
+   - **수정 라운드 상한(1회) 이후에도 `FAIL`이 남으면 파이프라인을 즉시 중단하고 미해결 Blocker와 함께 사용자에게 에스컬레이션합니다.**
 
-3. **Mermaid 다이어그램 안전 규칙 (선 꼬임 및 렌더러 왜곡 방지):**
+### 4단계. `humanize-korean` 파이프라인 및 결정론적 빌드 게이트 완주
+Critic `PASS`가 확정된 본문에 대해(별도 서브에이전트 또는 Author 재개로) 아래 검증을 순차 통과시킵니다.
+1. **`humanize-korean` 파이프라인 (의무 — 스킵·단축 전면 금지):**
+   - 실행 전 반드시 `$env:PYTHONPATH = "C:/Users/sfgr1/.gemini/config/skills/humanize-korean/references;C:/Users/sfgr1/.gemini/config/skills/humanize-korean/scripts"` 설정.
+   - PowerShell 백틱 깨짐 방지를 위해 `_workspace/<YYYY-MM-DD>-001/01_input.txt`에 초안을 UTF-8 복사 후 `--run-dir` 옵션으로 `prepare_monolith_input.py --genre blog` 실행.
+   - `route_hint`에 따라 윤문(`final.md` 저장) -> `restore_modality.py` -> `strip_injected_commas.py` -> `verify_gates.py` (exit 0 또는 1 확인; exit 2 시 1회 보수적 재시도, 재차 exit 2 시 중단 보고).
+   - 말미 `<!-- HUMANIZE-SUMMARY ... -->` 주석 제거 후 `docs/posts/{target_slug}.md` 덮어쓰기 및 `Remove-Item -Recurse -Force _workspace` 삭제.
+2. **최종 결정론적 게이트 (메인 에이전트 직접 재확인):**
+   - `uv run python pipeline/harness.py docs/posts/<target_slug>.md` (exit code 0, 하드 에러 0건)
+   - `npm --prefix blog run build` (exit code 0)
+
+### 5단계. 무인 커밋, 원격 푸시 및 Ready PR 자동 발행 (Main Agent)
+아래 **4대 게이트**가 모두 100% 충족된 경우에만 사용자 사전 컨펌 없이 `Ready PR` 발행까지 자동 실행합니다:
+- `Critic VERDICT == PASS` (Blocker 0건)
+- `verify_gates.py` exit code 0 또는 1
+- `pipeline/harness.py` exit code 0
+- `npm --prefix blog run build` exit code 0
+
+1. `git status --porcelain`에 신규 포스트(`docs/posts/<target_slug>.md`) 1건만 변경/추적 대기 중인지 확인하고 `_workspace` 부재(`False`)를 확인합니다.
+2. 스테이징 및 제3조 커밋 컨벤션에 맞춘 커밋을 실행합니다.
+3. 원격 브랜치로 푸시합니다:
+   `git push -u origin docs/<target_slug>`
+4. PowerShell 백틱 이스케이프를 차단하기 위해 `editorial_rubric.md` 제5절 Ready PR 템플릿으로 UTF-8 본문 파일을 작성한 뒤 `gh pr create --base main --head docs/<target_slug> --title "<제목>" --body-file "<파일>"`을 실행해 **Ready PR**을 생성합니다.
+
+### 6단계. 결과 보고 및 머지 승인 대기 (NO AUTO-MERGE)
+1. **어떤 경우에도 `gh pr merge`를 자동 실행하지 않습니다.** (`main` 브랜치 머지는 사용자가 GitHub PR 화면에서 1클릭 승인합니다.)
+2. 메인 에이전트는 토큰 절감을 위해 본문 전문을 생략하고 **Ready PR URL, 핵심 엔지니어링 요약, 6대 루브릭 판정 결과, 면접 예상 꼬리질문 3선, 결정론적 검증 결과**만 간결히 보고한 뒤 종료합니다.
+
+---
+
+### 7. 기존 작성 규격 참조 (카테고리 SSOT·Mermaid 안전 규칙·문단 호흡)
+
+1. **Mermaid 다이어그램 안전 규칙 (선 꼬임 및 렌더러 왜곡 방지):**
    - **피드백 루프(Cycles) 금지:** `A --> B --> A` 형태의 순환 연결은 레이아웃 순위(Rank)를 뒤틀어 선을 꼬이게 하므로 `flowchart`에서 전면 배제하며, 순환/피드백 흐름은 **`sequenceDiagram`**으로만 작성합니다.
    - **서브그래프 간 교차 결합 금지:** 서브그래프 내부 노드끼리 대각선으로 직접 잇지 않고, 서브그래프의 경계 대표 노드(인터페이스/게이트웨이) 간의 단일 연결로 추상화합니다.
    - **노드 과밀 방지 (권장 상한 10개):** 단일 순서도 내 노드 선언이 10개를 초과할 경우 다이어그램을 분할하거나 마크다운 구조화 표(Table)로 전환합니다.
    - **흐름 방향 표준화:** 파이프라인 및 데이터 흐름은 `flowchart LR`로 수평 분절하고, 계층형 스택 구조만 `flowchart TD`를 사용합니다.
-   - **구문 무결성:** 엣지 레이블(`|...|`)에 특수기호(`:`, `?`, `/`, `()`, `&` 등) 배제 및 노드 라벨에 큰따옴표 필수 적용 (`id["라벨 (설명)"]`).
-4. **Frontmatter & 5단 필수 본문 구조:**
+   - **구문 무결성:** 엣지 레이블(`|...|`)에 특수기호(`:`, `?`, `/`, `()`, `&` 등) 배제 및 노드 라벨에 큰따옴표 필수 적용 (`id["라벨"]`).
+2. **Frontmatter & 5단 필수 본문 구조:**
    - `docs/posts/<target_slug>.md` 경로에 생성.
    - **표준 Frontmatter YAML 스키마 (필수 필드 누락 엄격 금지):**
      ```yaml
@@ -293,24 +279,12 @@ AI가 블로그 포스트를 생성할 때는 과목 실습과 자율 프로젝�
      | **프로젝트 (DevLog)** | `proj-devlog-` | `projects/devlog-agent-pipeline` | `"프로젝트/DevLog 자율 에이전트"` |
      | **프로젝트 (Ru-Beacon)** | `proj-ru-beacon-` | `projects/ru-beacon` | `"프로젝트/마인크래프트 분산 연동 플랫폼"` |
      | **프로젝트 (CloudShield)** | `proj-aleph-project-` | `projects/aleph-project` | `"프로젝트/CloudShield 서버리스 보안 오케스트레이션"` |
+     | **프로젝트 (PrfVault)** | `proj-prfvault-` | `projects/prfvault` | `"프로젝트/PrfVault 제로 서버 패스워드리스 금고"` |
+     | **프로젝트 (CareLedger)** | `proj-careledger-saas-` | `projects/careledger-saas` | `"프로젝트/CareLedger 다기관 행정·감사 백엔드"` |
      | **신규 프로젝트** | `proj-<name>-` | `projects/<name>` | `"프로젝트/<기술도메인명>"` (SSOT 사전 등록 필수) |
      | **엔지니어링 회고** | `retro-` | `docs/posts/retro-*.md` | `"회고"` 또는 `"엔지니어링 회고"` |
    - **프로젝트 아티클 명명 규칙:** 인위적인 `Part 1, 2` 기계적 번호 매기기를 지양하고, 해당 글이 다루는 핵심 엔지니어링 문제/주제 중심의 독립 아티클(Stand-alone Topic Article)로 제목과 슬러그를 명명.
-5. **문단 호흡(Pacing) 및 인용구(`>`) 조판 원칙:**
+3. **문단 호흡(Pacing) 및 인용구(`>`) 조판 원칙:**
    - **2~3문장 분절 원칙:** 단일 문단은 최대 2~3문장 단위로 빈 줄(엔터 2번, `\n\n`)을 넣어 시각적 여백을 확보합니다. 기술적 내용을 절대 축약하거나 삭제하지 말고, 문맥 전환 지점에서 줄바꿈으로만 호흡을 조절합니다 (하네스가 4문장/250자 이상 텍스트 벽 감지 시 자동 반려).
    - **인용구(`>`) 전략적 배치:** 섹션 중간에 핵심 설계 원칙이나 보안 인사이트를 1~2문장의 인용구(`>`) 블록으로 격리하여 시각적 쉼표와 앵커 역할을 부여합니다.
    - **불릿 리스트 남발 금지:** 본문은 탄탄한 산문(Prose)을 유지하며, 옵션/스펙 열거 시에만 불릿을 제한적으로 사용하여 글이 요약 슬라이드처럼 퇴화하는 것을 방지합니다.
-
-### 4단계. 결정론적 하네스 & Astro 블로그 빌드 자가 교정 (Self-Correction - Subagent)
-1. 하네스 무결성 검증:
-   `uv run python pipeline/harness.py docs/posts/<target_slug>.md`
-   (이모지, 필수 헤더, 괄호 영단어 병기, Mermaid 문법 등 하드 에러 0건 필수 및 중복 토픽 경고 확인).
-2. Astro 정적 빌드 호환성 검증:
-   `npm --prefix blog run build`
-3. 하네스 위반이나 Astro 빌드 실패가 발생하면 100% 통과할 때까지 자체 수정 루프를 수행합니다.
-4. 모든 검증을 완벽히 통과하면 토큰 절감을 위해 본문 전문은 생략하고, 생성된 파일 경로(링크), 핵심 의사결정 요약, 검증 결과만을 메인 에이전트에 전달하고 서브에이전트를 종료합니다.
-
-### 5단계. 사용자 컨펌 게이트웨이 (MANDATORY CONFIRMATION GATE - Main Agent)
-1. **메인 에이전트는 서브에이전트가 완주한 생성 파일 링크, 핵심 의사결정 요약, 검증 결과만을 간결히 출력하고 명시적으로 대기합니다 (본문 전문 출력 생략).**
-2. **사용자의 명시적 컨펌(승인)이 있기 전에는 어떠한 경우에도 `git commit` 및 `git push`를 실행해서는 안 됩니다.**
-3. 사용자가 수정을 요구하면 대화를 통해 반영 후 하네스/빌드를 재검증하며, 최종 승인 시에만 Git 커밋 및 원격 푸시(또는 PR)를 진행합니다.
